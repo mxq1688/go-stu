@@ -1,41 +1,83 @@
-#### go build
+# Go 构建与打包
+
+## go build
+
+```bash
+go build [-o 输出名] [编译标记] [包路径]
+go build -o /go/bin/app
 ```
-go build [-o 输出名] [-i] [编译标记] [包名]
-    go build -o /go/bin/app
 
-    这里的包名
-        当使用 go build 命令时，如果没有指定任何包名，则默认编译当前目录下的主包（即含有 main 函数的包），并且这个包会被编译成一个可执行文件。
+不带参数时编译当前目录的 `main` 包。若 `main` 包只有一个文件，下面三条命令等价：
 
-            当你在含有 main 函数的包的目录中时，可以直接运行，下面3条命令等价
-                go build 
-                go build .
-                go build main.go
-            
-            指定包 比如main.go不在go.mod目录下
-                go build xxx/main.go
-
-
-参数
-    -o output：指定输出文件名或路径。
-    -v：在构建过程中显示每个被构建的包。
-    -x：打印构建命令。
-    -i：忽略缓存中的包信息，总是重新下载依赖包。
-    -mod=[mod|vendor|readonly]：控制模块模式的行为。
-    -tags list：指定要构建的包需要的构建标签列表。
-
-mod模式下
-    如果没有使用 -o 选项来指定输出文件的位置和名称，go build 将会在当前工作目录下生成一个可执行文件，文件名默认为 go mod 初始化的模块名称或者当前目录下的包名（即 main 包所在的目录名）。
-path模式
-    在 bin目录下
-
+```bash
+go build
+go build .
+go build main.go
 ```
->构建特定平台上的二进制文件
+
+多个文件同属一个 `main` 包时，必须用 `go build .`：只写 `go build main.go` 会漏掉同包其他文件，报未定义符号。
+
+指定其他目录的入口：
+
+```bash
+go build ./cmd/server
 ```
-GOOS=linux GOARCH=amd64 go build -o myapp-linux-amd64
 
-编译跨平台的只需要修改GOOS、GOARCH、CGO_ENABLED三个环境变量即可
+### 常用参数
 
-    GOOS：目标平台的操作系统(darwin、freebsd、linux、windows)
+| 参数 | 作用 |
+| --- | --- |
+| `-o 文件` | 指定输出文件名或路径 |
+| `-v` | 显示被编译的包 |
+| `-x` | 打印执行的编译命令 |
+| `-mod=mod\|vendor\|readonly` | 模块模式行为，`readonly` 是默认值 |
+| `-tags 标签` | 指定构建标签 |
+| `-trimpath` | 去掉二进制中的本地路径，便于复现构建 |
+| `-ldflags "-s -w"` | 去掉符号表和调试信息，减小体积 |
+| `-race` | 开启竞态检测（仅开发调试用） |
 
-    GOARCH：目标平台的体系架构32位还是64位(386、amd64、arm)
+`-i` 已废弃并移除，不要再使用；依赖本来就会自动缓存。
+
+### 输出位置和文件名
+
+| 模式 | 输出位置 | 默认文件名 |
+| --- | --- | --- |
+| 模块模式 | 当前目录 | 模块路径最后一段，通常是包所在目录名 |
+| GOPATH 模式 | 当前目录 | 目录名 |
+| `go install` | `$GOBIN`（默认 `$GOPATH/bin`） | 包名 |
+
+需要放到固定位置时用 `-o` 指定，不要依赖默认值。
+
+## 跨平台编译
+
+只需设置 `GOOS`、`GOARCH`、`CGO_ENABLED` 三个环境变量：
+
+```bash
+GOOS=linux   GOARCH=amd64 go build -o myapp-linux-amd64
+GOOS=darwin  GOARCH=arm64 go build -o myapp-darwin-arm64
+GOOS=windows GOARCH=amd64 go build -o myapp-windows-amd64.exe
 ```
+
+常用取值：
+
+| 变量 | 取值 |
+| --- | --- |
+| `GOOS` | `darwin`、`linux`、`windows`、`freebsd` |
+| `GOARCH` | `amd64`、`arm64`、`386`、`arm` |
+| `CGO_ENABLED` | `0` 纯 Go 静态编译；`1` 允许调用 C |
+
+线上部署一般用：
+
+```bash
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+  go build -trimpath -ldflags "-s -w" -o app
+```
+
+## vendor 目录
+
+```bash
+go mod vendor          # 依赖复制到 vendor/
+go build -mod=vendor   # 强制使用 vendor 中的依赖
+```
+
+用途：离线构建、把依赖版本纳入版本库、保证团队成员构建结果一致。有 `vendor/` 时，Go 1.14+ 的 `go build` 会自动优先使用它。

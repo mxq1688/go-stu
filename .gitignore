@@ -1,5 +1,5 @@
 bin
 pkg
-src/github.com
-src/golang.org
-src/google.golang.org
+gopath/src/github.com
+gopath/src/golang.org
+gopath/src/google.golang.org
