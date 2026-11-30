@@ -14,21 +14,24 @@ export https_proxy=http://127.0.0.1:7890
 常用命令：
 
 ```bash
-gvm listall                  # 列出可安装的 Go 版本
-gvm install go1.22.5 -B      # -B：直接下载官方预编译二进制（快，需要网络）
+gvm listall                  # 列出可安装的 Go 版本（联网）
+gvm list                     # 列出本机已安装的版本
+gvm install go1.18.2 -B      # -B：直接下载官方预编译二进制（快，需要网络）
 gvm install go1.18.2         # 不加 -B：从源码编译（慢，但适合旧版本）
-gvm use go1.22.5             # 当前终端生效
-gvm use go1.22.5 --default   # 设为默认
+gvm use go1.18.2             # 当前终端生效
+gvm use go1.18.2 --default   # 设为默认
 ```
+
+版本号按 `gvm listall` / `gvm list` 的结果替换。本机当前 `go` 是 `/usr/local/go` 的 1.22.5，gvm 里只装了 go1.16、go1.18。
 
 ### 切换版本后统一 GOPATH
 
 gvm 的 `gvm use` 会加载 `~/.gvm/environments/<版本>`，用文件里的 `GOPATH` 覆盖当前值，所以只在 `.zshrc` 里 `export GOPATH` 不够。要让所有版本统一，改法二选一：
 
 ```bash
-# 1. 批量替换所有版本的环境文件
-sed -i '' 's|^export GOPATH=.*|export GOPATH="$HOME/go"|' ~/.gvm/environments/*
-# 2. 或只改当前版本
+# 1. 批量替换所有版本的环境文件（文件里的写法是 export GOPATH; GOPATH="..."）
+sed -i '' 's|GOPATH=.*|GOPATH="$HOME/go"|' ~/.gvm/environments/*
+# 2. 或只改当前版本的环境
 gvm pkgenv
 ```
 
@@ -56,7 +59,7 @@ export GO111MODULE=on      # 只对当前终端生效
 | --- | --- |
 | `on` | 强制模块模式，即使在 `GOPATH/src` 下也忽略 GOPATH 查找依赖 |
 | `off` | 关闭模块，忽略 `go.mod`，从 `GOPATH/src` 找依赖 |
-| `auto` | 有 `go.mod` 用模块模式，没有则回退 GOPATH（Go 1.16 起默认 `on`，`auto` 基本不用了） |
+| `auto` | 有 `go.mod`，或目录不在 `GOPATH/src` 下时用模块模式；否则用 GOPATH 模式（Go 1.16 起默认 `on`，`auto` 基本不用了） |
 
 结论：**有 `go.mod` 就是模块模式**，与目录是否在 `GOPATH/src` 下无关。
 
