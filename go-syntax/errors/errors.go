@@ -1,5 +1,5 @@
-// Package errors 演示 error 值、自定义错误、defer 和 panic/recover。
-package errors
+// 演示 error 值、自定义错误、defer 和 panic/recover。
+package main
 
 import (
 	stderrors "errors"
@@ -52,4 +52,18 @@ func Recover(fn func()) (err error) {
 	}()
 	fn()
 	return nil
+}
+
+func main() {
+	fmt.Println(Divide(10, 2))
+
+	_, err := Divide(1, 0)
+	fmt.Println(stderrors.Is(err, ErrDivideByZero))
+
+	var invalid *ValidationError
+	err = Validate("")
+	fmt.Println(stderrors.As(err, &invalid), invalid.Field)
+
+	fmt.Println(NamedResult())
+	fmt.Println(Recover(func() { panic("boom") }))
 }

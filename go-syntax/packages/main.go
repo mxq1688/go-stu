@@ -1,4 +1,5 @@
-package packages_test
+// 演示包的导入和导出规则：只有首字母大写的标识符才能被外部包使用。
+package main
 
 import (
 	"fmt"
@@ -6,12 +7,8 @@ import (
 	"go-syntax/packages/greet"
 )
 
-func ExampleHello() {
+func main() {
 	fmt.Println(greet.Hello("Go"))
 	fmt.Println(greet.Hello(""))
 	fmt.Println(greet.Version)
-	// Output:
-	// Hello, Go!
-	// Hello, world!
-	// 1.0.0
 }

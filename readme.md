@@ -18,7 +18,7 @@ go-stu/
 
 ## go-syntax 学习顺序
 
-每个主题是一个独立的 Go 包，示例写在 `example_test.go` 里，用 `go test` 验证输出。
+每个主题是一个可独立运行的 `main` 包，直接 `go run` 查看输出。
 
 | 包 | 内容 |
 | --- | --- |
@@ -71,9 +71,9 @@ cd gopath && direnv allow
 ## 运行
 
 ```bash
-cd go-syntax && go test ./...        # 跑通所有示例
-cd go-syntax && go test -v ./basics  # 查看某个主题的输出
-cd go-syntax && go doc ./collections # 查看包的文档
+cd go-syntax
+go run ./basics        # 可换成 collections、functions、types、errors、packages、concurrency
+go doc ./collections   # 查看包的 API
 
 cd module/mod && go run hello.go main.go # 访问 :8000
 cd module/mod && go run http.go          # 访问 :8000/index

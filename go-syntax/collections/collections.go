@@ -1,7 +1,8 @@
-// Package collections 演示数组、切片、map 和手写哈希表。
-package collections
+// 演示数组、切片、map 和手写哈希表。
+package main
 
 import (
+	"fmt"
 	"hash/fnv"
 	"strings"
 )
@@ -91,4 +92,21 @@ func (m *HashMap) Len() int {
 		n += len(bucket)
 	}
 	return n
+}
+
+func main() {
+	fmt.Println(Reverse([]int{1, 2, 3, 4}))
+	fmt.Println(Dedup([]string{"go", "sql", "go", "rust"}))
+	fmt.Println(WordCount("go go learn"))
+
+	m := NewHashMap(8)
+	m.Put("a", "1")
+	m.Put("b", "2")
+	m.Put("a", "3")
+
+	v, ok := m.Get("a")
+	fmt.Println(v, ok, m.Len())
+
+	_, missing := m.Get("x")
+	fmt.Println(missing)
 }

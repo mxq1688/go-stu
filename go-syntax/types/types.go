@@ -1,5 +1,5 @@
-// Package types 演示结构体、方法、指针接收者和接口。
-package types
+// 演示结构体、方法、指针接收者和接口。
+package main
 
 import (
 	"fmt"
@@ -61,4 +61,17 @@ func TotalArea(shapes []Shape) float64 {
 		total += s.Area()
 	}
 	return total
+}
+
+func main() {
+	p := Point{X: 1, Y: 2}
+	next := p.Move(1, 1)
+	p.Scale(2)
+	fmt.Println(p, next)
+
+	shapes := []Shape{
+		Circle{Radius: 1},
+		Rect{Width: 2, Height: 3},
+	}
+	fmt.Printf("%.2f\n", TotalArea(shapes))
 }

@@ -1,5 +1,7 @@
-// Package functions 演示函数、多返回值、闭包、回调和可变参数。
-package functions
+// 演示函数、多返回值、闭包、回调和可变参数。
+package main
+
+import "fmt"
 
 // Add 返回两数之和。
 func Add(a, b int) int {
@@ -44,4 +46,17 @@ func Fibonacci(n int) int {
 		return n
 	}
 	return Fibonacci(n-1) + Fibonacci(n-2)
+}
+
+func main() {
+	fmt.Println(Swap("left", "right"))
+
+	next := Counter()
+	fmt.Println(next(), next(), next())
+
+	double := func(n int) int { return n * 2 }
+	fmt.Println(Map([]int{1, 2, 3}, double))
+
+	fmt.Println(Sum(1, 2, 3, 4))
+	fmt.Println(Fibonacci(10))
 }

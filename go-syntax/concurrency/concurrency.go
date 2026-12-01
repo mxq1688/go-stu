@@ -1,7 +1,11 @@
-// Package concurrency 演示 goroutine、channel、select 和基于 channel 的消息队列。
-package concurrency
+// 演示 goroutine、channel、select 和基于 channel 的消息队列。
+package main
 
-import "sync"
+import (
+	"fmt"
+	"sort"
+	"sync"
+)
 
 // SumConcurrent 用 workers 个 goroutine 分片计算 nums 的和。
 func SumConcurrent(nums []int, workers int) int {
@@ -109,4 +113,35 @@ func (q *Queue) Pop() (string, bool) {
 	default:
 		return "", false
 	}
+}
+
+func main() {
+	nums := make([]int, 100)
+	for i := range nums {
+		nums[i] = i + 1
+	}
+	fmt.Println(SumConcurrent(nums, 4))
+
+	sum := 0
+	for v := range Generator(5) {
+		sum += v
+	}
+	fmt.Println(sum)
+
+	merged := Merge(Generator(3), Generator(3))
+	var got []int
+	for v := range merged {
+		got = append(got, v)
+	}
+	sort.Ints(got)
+	fmt.Println(got)
+
+	q := NewQueue(1)
+	fmt.Println(q.Push("a"), q.Push("b"))
+
+	v, ok := q.Pop()
+	fmt.Println(v, ok)
+
+	_, empty := q.Pop()
+	fmt.Println(empty)
 }
