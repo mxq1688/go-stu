@@ -6,8 +6,9 @@ import "fmt"
 // Level 是自定义类型，用来挂下面三个枚举常量。
 type Level int
 
-// iota 是 const 块内每行 +1 的计数器，从 0 开始。
-// 同一行后面的常量没写值时，自动继承上一行的类型和表达式（这里就是 iota）。
+// Go 没有 enum 关键字，枚举的惯用写法就是：type 一个底层为 int 的类型 + const 块里用 iota 编号。
+// iota 是 const 块内每行 +1 的计数器，从 0 开始；同一行后面的常量没写值时，自动继承上一行的类型和表达式。
+// 下面三行等同于显式写 LevelLow=0、LevelMid=1、LevelHigh=2。
 const (
 	LevelLow  Level = iota // 0
 	LevelMid               // 1（iota 自动 +1）
@@ -48,29 +49,9 @@ func SumTo(n int) int {
 	}
 	return sum
 }
-
-// FizzBuzz 返回 1 到 n 的 FizzBuzz 序列。
-func FizzBuzz(n int) []string {
-	out := make([]string, 0, n)
-	for i := 1; i <= n; i++ {
-		switch {
-		case i%15 == 0:
-			out = append(out, "FizzBuzz")
-		case i%3 == 0:
-			out = append(out, "Fizz")
-		case i%5 == 0:
-			out = append(out, "Buzz")
-		default:
-			out = append(out, fmt.Sprint(i))
-		}
-	}
-	return out
-}
-
 func main() {
 	for _, score := range []int{85, 65, 30} {
 		fmt.Println(score, Classify(score))
 	}
 	fmt.Println(SumTo(10))
-	fmt.Println(FizzBuzz(15))
 }
