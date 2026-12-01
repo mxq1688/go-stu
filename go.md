@@ -22,7 +22,7 @@ gvm use go1.18.2             # 当前终端生效
 gvm use go1.18.2 --default   # 设为默认
 ```
 
-版本号按 `gvm listall` / `gvm list` 的结果替换。本机当前 `go` 是 `/usr/local/go` 的 1.22.5，gvm 里只装了 go1.16、go1.18。
+版本号按 `gvm listall` / `gvm list` 的结果替换。本机当前 `go` 是 `/usr/local/go` 的 1.27.4，gvm 里只装了 go1.16、go1.18。
 
 ### 切换版本后统一 GOPATH
 
@@ -52,8 +52,7 @@ go env GOPATH GO111MODULE  # 查看指定项
 go env -w GO111MODULE=on   # 写入配置（持久化）
 export GO111MODULE=on      # 只对当前终端生效
 ```
-
-## GO111MODULE 的三种取值
+> GO111MODULE 的三种取值
 
 | 取值 | 行为 |
 | --- | --- |
@@ -67,10 +66,10 @@ export GO111MODULE=on      # 只对当前终端生效
 
 - 代码必须放在 `$GOPATH/src/<包路径>` 下
 - 依赖下载到 `$GOPATH/src`，没有版本管理
-- 本仓库的 `gopath/src/no_mod/` 是这种模式的示例，运行时要关闭模块：
+- 本仓库的 `gopath/` 是这种模式的示例，运行时要关闭模块：
 
 ```bash
-cd gopath && GO111MODULE=off go run src/no_mod/main.go
+cd gopath && GO111MODULE=off go run main.go
 ```
 
 注意：从 Go 1.18 起，`go get` 在模块外（GOPATH 模式）已不再支持，会直接报错；GOPATH 模式现在只能运行/构建已有代码。
